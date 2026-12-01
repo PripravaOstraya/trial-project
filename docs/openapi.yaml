@@ -1,0 +1,301 @@
+openapi: 3.1.0
+info:
+  description: REST API for searching vacant rooms and managing bookings and guests
+  title: Hotel Booking API
+  version: "1.0"
+servers:
+- description: Current server
+  url: /
+paths:
+  /booking:
+    post:
+      operationId: createBooking
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid request body
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Room not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Room occupied
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      tags:
+      - Booking
+  /guests:
+    get:
+      operationId: listGuests
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GuestResponse"
+          description: Ok
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      tags:
+      - Guest
+    post:
+      operationId: createGuest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid request body
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      tags:
+      - Guest
+  /guests/{id}:
+    get:
+      operationId: getGuestById
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestResponse"
+          description: Ok
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Guest not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      tags:
+      - Guest
+    put:
+      operationId: updateGuest
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestResponse"
+          description: Ok
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid request body
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Guest not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      tags:
+      - Guest
+  /rooms/vacant:
+    get:
+      operationId: findVacantRooms
+      parameters:
+      - in: query
+        name: from
+        required: true
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: to
+        required: true
+        schema:
+          type: string
+          format: date-time
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoomResponse"
+          description: Ok
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid request body
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Internal server error
+      tags:
+      - Booking
+components:
+  schemas:
+    BookingRequest:
+      type: object
+      properties:
+        checkInDate:
+          type: string
+          format: date-time
+        checkOutDate:
+          type: string
+          format: date-time
+        guestIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        roomId:
+          type: string
+          minLength: 1
+      required:
+      - checkInDate
+      - checkOutDate
+      - guestIds
+      - roomId
+    BookingResponse:
+      type: object
+      properties:
+        checkInDate:
+          type: string
+          format: date-time
+        checkOutDate:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuestResponse"
+        id:
+          type: string
+        room:
+          $ref: "#/components/schemas/RoomResponse"
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+    GuestRequest:
+      type: object
+      properties:
+        birthDate:
+          type: string
+          format: date
+        name:
+          type: string
+          minLength: 1
+        phoneNumber:
+          type: string
+          minLength: 1
+          pattern: "^\\+[0-9]{10,15}$"
+      required:
+      - birthDate
+      - name
+      - phoneNumber
+    GuestResponse:
+      type: object
+      properties:
+        birthDate:
+          type: string
+          format: date
+        id:
+          type: string
+        name:
+          type: string
+        phoneNumber:
+          type: string
+    RoomResponse:
+      type: object
+      properties:
+        capacity:
+          type: integer
+          format: int32
+        floor:
+          type: integer
+          format: int32
+        id:
+          type: string
+        number:
+          type: string
