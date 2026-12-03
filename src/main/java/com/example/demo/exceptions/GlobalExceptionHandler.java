@@ -27,8 +27,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RoomOccupiedException.class)
     public ResponseEntity<ErrorResponse> RoomOccupiedExceptionHandler(RoomOccupiedException exception) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(),
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(HttpStatus.CONFLICT.value(),
                         exception.getMessage()));
     }
 
